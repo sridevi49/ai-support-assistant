@@ -1,18 +1,10 @@
 from google.genai import Client
-import inspect
+import os
 
 client = Client()
 
-print("\n=== CLIENT METHODS ===")
-print([m[0] for m in inspect.getmembers(client, inspect.ismethod)])
+client = Client(api_key=os.getenv("GEMINI_API_KEY"))
+models = client.models.list()
 
-print("\n=== CLIENT ATTRIBUTES ===")
-print(dir(client))
-
-print("\n=== MODEL OBJECT ===")
-print(dir(client.models))
-
-print("\n=== RAW OBJECT METHODS (deep inspection) ===")
-for name, obj in inspect.getmembers(client):
-    if inspect.ismethod(obj) or inspect.isfunction(obj):
-        print("METHOD:", name)
+for m in models:
+    print(m.name)

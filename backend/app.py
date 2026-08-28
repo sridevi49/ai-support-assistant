@@ -7,13 +7,12 @@ import traceback
 from google.genai import Client
 from google.genai.types import GenerateContentConfig
 
+from rag import retrieve   # <-- NEW
+
 load_dotenv()
 
 API_KEY = os.getenv("GEMINI_API_KEY")
-
 client = Client(api_key=API_KEY)
-
-# Use a text-capable model your SDK supports
 MODEL_NAME = "models/gemini-3.5-flash"
 
 app = FastAPI()
@@ -25,13 +24,32 @@ async def health_check():
 @app.post("/support")
 async def support(query: str):
 
+    # 1. Retrieve relevant docs
+    retrieved = retrieve(query)
+
+    # 2. Fallback if no docs found
+    if len(retrieved) == 0 or retrieved[0][0] < 0.15:
+        return {
+            "issue_summary": "No relevant documentation found.",
+            "steps_to_fix": [
+                "Please escalate this issue to human support."
+            ],
+            "confidence": "low"
+        }
+
+    # 3. Build context
+    context = "\n\n".join([doc["text"] for _, doc in retrieved])
+
+    # 4. Build prompt
     prompt = f"""
     You are an AI-powered customer support assistant.
 
-    The user says: "{query}"
+    Relevant documentation:
+    {context}
+
+    User says: "{query}"
 
     Return ONLY valid JSON:
-
     {{
       "issue_summary": "",
       "steps_to_fix": [],

@@ -1,0 +1,12 @@
+AI Support Assistant – Setup Guide
+
+1. Download and install the application.
+2. Create an account using your email.
+3. Verify your email address.
+4. Log in to the dashboard.
+5. Connect your device to the internet.
+6. Navigate to Settings → System Info to confirm installation.
+7. If installation fails:
+   - Restart the device
+   - Try reinstalling
+   - Check minimum system requirements
